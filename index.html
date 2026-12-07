@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172b25">
+<title>Mano Mityba AI</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#f4f6f2;--card:#fff;--ink:#172b25;--muted:#66756e;--accent:#247a54;--line:#e4e9e3;--soft:#eaf3ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#172b25;color:#fff;padding:22px 18px 18px;border-radius:0 0 24px 24px}
+header small{color:#c5d6cc}h1{font-size:25px;margin:4px 0}main{max-width:760px;margin:auto;padding:16px 14px 90px}
+nav{display:flex;gap:7px;overflow:auto;padding:12px 0 4px;position:sticky;top:0;background:var(--bg);z-index:2}
+nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:20px;padding:9px 13px;color:var(--ink)}
+nav button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #15251a08}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{background:var(--soft);border-radius:14px;padding:13px}.metric b{display:block;font-size:23px;margin-top:3px}
+.muted{color:var(--muted);font-size:13px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2{font-size:19px;margin:4px 0 12px}h3{font-size:16px;margin:4px 0 8px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d6dfd8;border-radius:11px;background:#fff;color:var(--ink);font:inherit}
+button.primary{background:var(--accent);color:white;border:0;border-radius:11px;padding:11px 15px;font-weight:650}
+button.secondary{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:10px 13px}
+button.danger{background:#fff0ee;color:#a23a2b;border:1px solid #f1d2cc;border-radius:10px;padding:7px 10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.progress{height:9px;background:#e8eee9;border-radius:20px;overflow:hidden;margin:8px 0}
+.progress span{display:block;height:100%;background:var(--accent);width:0}
+.entry{border-top:1px solid var(--line);padding:10px 0}.entry:first-child{border-top:0}
+.hidden{display:none!important}.notice{background:#fff8e8;border:1px solid #f0dfb7;padding:12px;border-radius:12px;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(min-width:600px){main{padding-left:22px;padding-right:22px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><small>ASMENINIS MITYBOS ASISTENTAS</small><h1>Mano Mityba AI</h1><div class="muted" style="color:#d5e2da">Tavo tikslas – nuoseklus progresas, ne bado dieta.</div></header>
+<main>
+<nav id="tabs">
+<button class="active" data-tab="home">Šiandien</button><button data-tab="diary">Dienoraštis</button><button data-tab="weight">Svoris</button><button data-tab="plan">Meniu</button><button data-tab="profile">Profilis</button>
+</nav>
+<section id="home">
+<div class="card"><div class="row"><div><h2>Sveikas sugrįžęs!</h2><div class="muted" id="today"></div></div><span>🥗</span></div>
+<div class="grid">
+<div class="metric"><span class="muted">Kalorijos šiandien</span><b id="kcalNow">0</b><span class="muted" id="kcalGoal">Tikslas nenustatytas</span></div>
+<div class="metric"><span class="muted">Baltymai šiandien</span><b id="proteinNow">0 g</b><span class="muted" id="proteinGoal">Tikslas nenustatytas</span></div>
+</div>
+<div class="progress"><span id="kcalBar"></span></div><div class="muted" id="remaining"></div>
+</div>
+<div class="card"><h2>Greitai pridėti maistą</h2>
+<div class="grid"><div><label>Patiekalas / produktas</label><input id="foodName" placeholder="Pvz., vištiena su ryžiais"></div><div><label>Kalorijos (kcal)</label><input id="foodKcal" type="number" min="0" placeholder="450"></div><div><label>Baltymai (g)</label><input id="foodProtein" type="number" min="0" placeholder="35"></div><div><label>Valgymas</label><select id="foodMeal"><option>Pusryčiai</option><option>Pietūs</option><option>Vakarienė</option><option>Užkandis</option></select></div></div>
+<div class="actions"><button class="primary" id="addFood">Pridėti į dienoraštį</button></div></div>
+<div class="card"><h2>Šiandienos įrašai</h2><div id="todayEntries" class="muted">Dar nėra įrašų.</div></div>
+<div class="notice">Pirmoji versija skaičiuoja pagal tavo įvestus duomenis. AI receptų generavimą ir automatinį maisto atpažinimą prijungsime atskirame etape, kad nereikėtų mokamų API paslaugų.</div>
+</section>
+<section id="diary" class="hidden"><div class="card"><h2>Mitybos dienoraštis</h2><label>Pasirink dieną</label><input id="diaryDate" type="date"><div id="diaryEntries"></div></div></section>
+<section id="weight" class="hidden"><div class="card"><h2>Svorio stebėjimas</h2><div class="grid"><div class="metric"><span class="muted">Pradinis svoris</span><b id="startWeight">140 kg</b></div><div class="metric"><span class="muted">Tikslas</span><b id="targetWeight">115 kg</b></div></div>
+<label>Naujas svoris (kg)</label><input id="weightInput" type="number" min="30" max="300" step=".1" placeholder="Pvz., 129.5"><div class="actions"><button class="primary" id="addWeight">Išsaugoti svorį</button></div><div id="weightHistory"></div></div></section>
+<section id="plan" class="hidden"><div class="card"><h2>Savaitės meniu</h2><p class="muted">Čia bus tavo 7 dienų planas su receptais, porcijomis, kalorijomis ir baltymais.</p><div class="notice">Meniu generatorius bus įjungtas kitame etape. Kol kas galime parengti meniu kartu ir įrašyti jį čia vėliau.</div><h3>Principai</h3><ul><li>Sotūs, įprasti patiekalai.</li><li>Daug baltymų ir daržovių.</li><li>Saikingas bulvių, ryžių, makaronų ir riebalų kiekis.</li><li>Receptai be bereikalingai sudėtingo pasiruošimo.</li></ul></div></section>
+<section id="profile" class="hidden"><div class="card"><h2>Tavo profilis</h2>
+<div class="grid"><div><label>Ūgis (cm)</label><input id="height" type="number" value="194"></div><div><label>Amžius</label><input id="age" type="number" min="18" max="100" placeholder="Įrašyk amžių"></div><div><label>Dabartinis svoris (kg)</label><input id="currentWeight" type="number" step=".1" value="140"></div><div><label>Tikslinis svoris (kg)</label><input id="goalWeight" type="number" step=".1" value="115"></div></div>
+<label>Lytis (reikalinga kalorijų skaičiavimui)</label><select id="sex"><option value="">Pasirink</option><option value="male">Vyras</option><option value="female">Moteris</option></select>
+<label>Kasdienis aktyvumas</label><select id="activity"><option value="1.2">Sėdimas – mažai judu</option><option value="1.375">Lengvas – 1–3 treniruotės per savaitę</option><option value="1.55">Vidutinis – 3–5 treniruotės per savaitę</option><option value="1.725">Didelis – 6–7 aktyvios dienos</option></select>
+<label>Baltymų tikslas (g per dieną)</label><input id="proteinTarget" type="number" value="180">
+<div class="actions"><button class="primary" id="saveProfile">Išsaugoti profilį ir skaičiuoti tikslą</button></div><div id="calcResult" class="muted" style="margin-top:12px"></div>
+</div></section>
+<footer>Mano Mityba AI · Duomenys saugomi šiame įrenginyje. Pasidaryk atsarginę kopiją, jei keisi telefoną ar naršyklę.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+let data=JSON.parse(localStorage.getItem('mma-data')||'{"foods":[],"weights":[],"profile":{"height":194,"currentWeight":140,"goalWeight":115,"proteinTarget":180}}');
+function save(){localStorage.setItem('mma-data',JSON.stringify(data));render()}
+function profile(){return data.profile||{}}
+function dayFoods(date){return data.foods.filter(x=>x.date===date)}
+function totals(date){return dayFoods(date).reduce((a,x)=>({k:a.k+Number(x.kcal||0),p:a.p+Number(x.protein||0)}),{k:0,p:0})}
+function render(){
+ const t=today(), sum=totals(t), p=profile(), goal=Number(p.kcalTarget||0);
+ $('today').textContent=new Date().toLocaleDateString('lt-LT',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ $('kcalNow').textContent=Math.round(sum.k);$('proteinNow').textContent=Math.round(sum.p)+' g';
+ $('kcalGoal').textContent=goal?`Tikslas: ${goal} kcal`:'Tikslas bus apskaičiuotas profilyje';
+ $('proteinGoal').textContent=`Tikslas: ${p.proteinTarget||180} g`;
+ $('kcalBar').style.width=goal?Math.min(100,sum.k/goal*100)+'%':'0%';
+ $('remaining').textContent=goal?`Liko ${Math.max(0,Math.round(goal-sum.k))} kcal iki dienos tikslo.`:'Užpildyk profilį, kad apskaičiuotume kalorijų tikslą.';
+ $('todayEntries').innerHTML=entriesHtml(dayFoods(t));
+ $('diaryDate').value=$('diaryDate').value||t;$('diaryEntries').innerHTML=entriesHtml(dayFoods($('diaryDate').value));
+ $('startWeight').textContent=(p.currentWeight||130)+' kg';$('targetWeight').textContent=(p.goalWeight||115)+' kg';
+ $('weightHistory').innerHTML='<h3 style="margin-top:18px">Svorio istorija</h3>'+(data.weights.length?data.weights.slice().reverse().map(w=>`<div class="entry row"><span>${w.date}</span><b>${w.value} kg</b></div>`).join(''):'<p class="muted">Kol kas svorio įrašų nėra.</p>');
+}
+function entriesHtml(items){return items.length?items.map(x=>`<div class="entry row"><div><b>${esc(x.name)}</b><div class="muted">${x.meal} · ${x.kcal} kcal · ${x.protein} g baltymų</div></div><button class="danger" data-del="${x.id}">Šalinti</button></div>`).join(''):'<p class="muted">Dar nėra įrašų.</p>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==b.dataset.tab));render()});
+$('addFood').onclick=()=>{let name=$('foodName').value.trim(),k=Number($('foodKcal').value),p=Number($('foodProtein').value);if(!name||!Number.isFinite(k)||k<0||!Number.isFinite(p)||p<0){alert('Įrašyk patiekalą, kalorijas ir baltymus.');return}data.foods.push({id:Date.now(),date:today(),name,kcal:k,protein:p,meal:$('foodMeal').value});$('foodName').value='';$('foodKcal').value='';$('foodProtein').value='';save()};
+document.addEventListener('click',e=>{if(e.target.dataset.del){data.foods=data.foods.filter(x=>x.id!==Number(e.target.dataset.del));save()}});
+$('diaryDate').onchange=render;
+$('addWeight').onclick=()=>{let v=Number($('weightInput').value);if(v<30||v>300){alert('Įvesk teisingą svorį.');return}data.weights.push({date:today(),value:v});data.profile.currentWeight=v;$('weightInput').value='';save()};
+$('saveProfile').onclick=()=>{let p={height:Number($('height').value),age:Number($('age').value),currentWeight:Number($('currentWeight').value),goalWeight:Number($('goalWeight').value),sex:$('sex').value,activity:Number($('activity').value),proteinTarget:Number($('proteinTarget').value)};if(!p.age||p.age<18||!p.sex||!p.height||!p.currentWeight){$('calcResult').textContent='Užpildyk amžių, lytį, ūgį ir svorį.';return}let bmr=10*p.currentWeight+6.25*p.height-5*p.age+(p.sex==='male'?5:-161),tdee=bmr*p.activity;p.kcalTarget=Math.round(tdee-400);data.profile=p;save();$('calcResult').textContent=`Apskaičiuota: bazinė medžiagų apykaita apie ${Math.round(bmr)} kcal, palaikymo norma apie ${Math.round(tdee)} kcal, pradinis svorio mažinimo tikslas – ${p.kcalTarget} kcal per dieną. Tai orientacinis įvertis, koreguosime pagal svorio pokyčius.`};
+function loadProfile(){let p=profile();['height','age','currentWeight','goalWeight','sex','activity','proteinTarget'].forEach(k=>{if(p[k]!==undefined&&$(k))$(k).value=p[k]})}
+loadProfile();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js');
+</script>
+</body></html>
